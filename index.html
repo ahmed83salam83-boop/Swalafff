@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سوالف عراق — شات الدردشة المتكامل</title>
+  <style>
+    :root {
+      --bg-app: #0d131d;
+      --bg-panel: #141d2b;
+      --bg-surface: #1b2638;
+      --bg-msg-alt: #111926;
+      --border: #27354c;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: "Tajawal", "Cairo", Tahoma, Arial, sans-serif;
+    }
+
+    .full-chat-app {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+      position: relative;
+    }
+
+    /* الشريط العلوي */
+    .topbar {
+      height: 56px;
+      background: linear-gradient(180deg, #182334 0%, #121b29 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo-svg {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+
+    .room-pill {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .ui-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .ui-icon-btn:hover {
+      background: #233249;
+      border-color: #3b4f6e;
+    }
+
+    .ui-icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .pm-badge {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .my-avatar-top {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      cursor: pointer;
+      background: var(--bg-surface);
+    }
+
+    /* شريط الموضوع والحالة */
+    .subbar {
+      background: #121c2b;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .topic-text {
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* منطقة الرسائل الطويلة */
+    #messages {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      padding: 8px 0 12px 0;
+      background: var(--bg-app);
+      scroll-behavior: smooth;
+    }
+
+    .msg-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .msg-item:nth-child(even) {
+      background: var(--bg-msg-alt);
+    }
+
+    .msg-item.system-row {
+      justify-content: center;
+      text-align: center;
+      background: rgba(245, 158, 11, 0.09);
+      color: #fcd34d;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+    }
+
+    .avatar-frame-box {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .msg-pic {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: cover;
+      position: relative;
+      z-index: 2;
+      background: var(--bg-surface);
+    }
+
+    .frame-none .msg-pic {
+      border: 1px solid #334155;
+    }
+
+    .frame-royal::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+      animation: frameGlow 1.6s infinite alternate;
+    }
+
+    .frame-diamond::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+      animation: frameGlow 1.2s infinite alternate;
+    }
+
+    .frame-dev::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      padding: 2px;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #3b82f6, #10b981);
+      background-size: 250% 250%;
+      animation: devShift 3s linear infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    @keyframes frameGlow {
+      from { transform: scale(0.97); opacity: 0.75; }
+      to { transform: scale(1.03); opacity: 1; }
+    }
+
+    @keyframes devShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .msg-content-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sender-line {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .sender-name {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #f8fafc;
+    }
+
+    .sender-name.dev-name {
+      color: #fbbf24;
+    }
+
+    .lvl-tag {
+      background: #243349;
+      color: #cbd5e1;
+      border: 1px solid #334766;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    /* شارة المطور المصممة بدقة */
+    .dev-emblem {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, #92400e 0%, #d97706 50%, #b45309 100%);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+    }
+
+    .creator-emblem {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, #5b21b6, #7c3aed);
+      border: 1px solid rgba(196, 181, 253, 0.45);
+    }
+
+    .msg-sep {
+      color: #64748b;
+      margin: 0 5px;
+      font-weight: 700;
+    }
+
+    .msg-body-text {
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+
+    .anim-emoji {
+      display: inline-block;
+      font-size: 21px;
+      animation: emojiPop 1.15s infinite ease-in-out;
+      vertical-align: middle;
+    }
+
+    @keyframes emojiPop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.16); }
+    }
+
+    .msg-more-btn {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .msg-more-btn:hover {
+      background: var(--bg-surface);
+      color: #e2e8f0;
+    }
+
+    /* شريط الإيموجي */
+    .emoji-drawer {
+      display: none;
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .emoji-drawer.open {
+      display: flex;
+    }
+
+    .emoji-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* صندوق الكتابة وزر الإرسال المصمم */
+    .composer-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .composer-input {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: #f8fafc;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .composer-input:focus {
+      border-color: var(--primary);
+    }
+
+    .send-action-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+      flex-shrink: 0;
+    }
+
+    .send-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-bar {
+      height: 54px;
+      background: #121b29;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+
+    .nav-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-tab:hover, .nav-tab.active {
+      color: #34d399;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .nav-tab svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* قائمة منسدلة */
+    .side-dropdown {
+      position: absolute;
+      top: 52px;
+      right: 12px;
+      width: 240px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 45;
+    }
+
+    .side-dropdown.open {
+      display: flex;
+    }
+
+    .dropdown-row {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dropdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-row:hover {
+      background: var(--bg-surface);
+    }
+
+    /* النوافذ المنبثقة */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 15, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 70;
+    }
+
+    .overlay-modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .x-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: #e2e8f0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .auth-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab-btn {
+      padding: 8px 6px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .form-field {
+      margin-bottom: 11px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .upload-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px dashed #475569;
+    }
+
+    .upload-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      flex-shrink: 0;
+    }
+
+    .upload-trigger {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .upload-status {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .primary-action {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .secondary-action {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-surface);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 7px;
+    }
+
+    .danger-action {
+      padding: 7px 11px;
+      border: none;
+      border-radius: 8px;
+      background: var(--danger);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .status-feedback {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+      min-height: 16px;
+    }
+
+    .dev-banner-card {
+      height: 82px;
+      border-radius: 12px;
+      background: linear-gradient(125deg, #451a03, #92400e, #78350f, #1e293b);
+      background-size: 260% 260%;
+      animation: devShift 4s ease infinite;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+
+    .list-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .list-card.column-card {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  </style>
+</head>
+<body>
+
+<div class="full-chat-app">
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="topbar-group">
+      <button type="button" class="ui-icon-btn" id="menuToggleBtn" title="القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="brand-box">
+        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none">
+          <rect x="2" y="2" width="32" height="32" rx="10" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-width="1.8"/>
+          <path d="M10 14.5C10 12.0147 12.0147 10 14.5 10H21.5C23.9853 10 26 12.0147 26 14.5V19.5C26 21.9853 23.9853 24 21.5 24H15.8L11.5 27V23.4C10.57 22.52 10 21.08 10 19.5V14.5Z" fill="#10b981"/>
+          <circle cx="15" cy="17" r="1.3" fill="#0d131d"/>
+          <circle cx="18" cy="17" r="1.3" fill="#0d131d"/>
+          <circle cx="21" cy="17" r="1.3" fill="#0d131d"/>
+        </svg>
+        <span class="brand-name">سوالف عراق</span>
+        <span class="room-pill" id="roomLabel">الغرفة العامة</span>
+      </div>
+    </div>
+
+    <div class="topbar-group">
+      <button type="button" class="ui-icon-btn" id="pmInboxBtn" title="الرسائل الخاصة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+        </svg>
+        <span class="pm-badge" id="pmCountBadge">0</span>
+      </button>
+
+      <button type="button" class="ui-icon-btn" id="walletOpenBtn" title="المحفظة واللفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          <path d="M21 12H13a2 2 0 0 0 0 4h8v-4Z"></path>
+        </svg>
+      </button>
+
+      <img id="headerAvatar" class="my-avatar-top" src="https://api.dicebear.com/7.x/avataaars/svg?seed=iraqchat" alt="حسابي" />
+    </div>
+  </header>
+
+  <!-- شريط الموضوع -->
+  <div class="subbar">
+    <span class="topic-text" id="roomTopic">أهلاً بكم في شات سوالف عراق — تواصل ممتع واحترام متبادل</span>
+    <span class="stats-chip" id="statsChip">لفل 1 | 💵 0</span>
+  </div>
+
+  <!-- قائمة جانبية -->
+  <div class="side-dropdown" id="sideDropdown">
+    <div class="dropdown-row" data-nav="rooms">🏠 قائمة الرومات (العامة / الإدارة 222)</div>
+    <div class="dropdown-row" data-nav="shop">💎 المتجر والإطارات</div>
+    <div class="dropdown-row" data-nav="news">🗞️ قسم الأخبار</div>
+    <div class="dropdown-row" data-nav="creator">🏆 طلب شارة المشاهير (1000 متابع)</div>
+    <div class="dropdown-row" data-nav="users">👥 المتواجدون والرسائل الخاصة</div>
+    <div class="dropdown-row" data-nav="profile">⚙️ بروفايلي وإعداداتي</div>
+  </div>
+
+  <!-- سجل الرسائل -->
+  <main id="messages"></main>
+
+  <!-- الإيموجيات المتحركة -->
+  <div class="emoji-drawer" id="emojiDrawer">
+    <button type="button" class="emoji-tile" data-send-emoji="🔥">🔥</button>
+    <button type="button" class="emoji-tile" data-send-emoji="❤️">❤️</button>
+    <button type="button" class="emoji-tile" data-send-emoji="😂">😂</button>
+    <button type="button" class="emoji-tile" data-send-emoji="👑">👑</button>
+    <button type="button" class="emoji-tile" data-send-emoji="🎉">🎉</button>
+    <button type="button" class="emoji-tile" data-send-emoji="🌹">🌹</button>
+    <button type="button" class="emoji-tile" data-send-emoji="⚡">⚡</button>
+  </div>
+
+  <!-- شريط الكتابة وزر الإرسال -->
+  <form class="composer-bar" id="messageForm">
+    <button type="button" class="ui-icon-btn" id="micRecordBtn" title="رسالة صوتية">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="22"></line>
+      </svg>
+    </button>
+
+    <button type="button" class="ui-icon-btn" id="emojiToggleBtn" title="إيموجيات متحركة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+        <line x1="9" y1="9" x2="9.01" y2="9"></line>
+        <line x1="15" y1="9" x2="15.01" y2="9"></line>
+      </svg>
+    </button>
+
+    <input type="text" class="composer-input" id="messageBox" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+
+    <button type="submit" class="send-action-btn" id="sendMsgBtn">
+      <span>إرسال</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </form>
+
+  <!-- الشريط السفلي -->
+  <nav class="bottom-bar">
+    <button type="button" class="nav-tab active" data-nav="rooms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      <span>الرومات</span>
+    </button>
+    <button type="button" class="nav-tab" data-nav="shop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>المتجر</span>
+    </button>
+    <button type="button" class="nav-tab" data-nav="news">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h5"/></svg>
+      <span>الأخبار</span>
+    </button>
+    <button type="button" class="nav-tab" data-nav="users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>الخاص</span>
+    </button>
+    <button type="button" class="nav-tab" data-nav="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>حسابي</span>
+    </button>
+  </nav>
+</div>
+
+<!-- نافذة تسجيل الدخول / حساب جديد / إرجاع حساب -->
+<div class="overlay-modal open" id="authOverlay">
+  <div class="modal-card">
+    <div class="modal-top">
+      <span>الدخول إلى شات سوالف عراق</span>
+    </div>
+
+    <div class="auth-switcher">
+      <button type="button" class="auth-tab-btn active" id="modeGuestBtn">دخول ضيف</button>
+      <button type="button" class="auth-tab-btn" id="modeRegisterBtn">حساب جديد</button>
+      <button type="button" class="auth-tab-btn" id="modeRecoverBtn">إرجاع حساب</button>
+    </div>
+
+    <!-- 1. دخول ضيف -->
+    <div id="panelGuest">
+      <div class="form-field">
+        <label>الاسم المستعار</label>
+        <input type="text" id="gName" placeholder="اكتب اسمك..." />
+      </div>
+      <div class="form-field">
+        <label>العمر</label>
+        <input type="number" id="gAge" min="10" max="99" placeholder="مثال: 22" />
+      </div>
+      <div class="form-field">
+        <label>الجنس</label>
+        <select id="gGender">
+          <option value="ذكر">ذكر</option>
+          <option value="أنثى">أنثى</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>صورة الحساب من الجهاز</label>
+        <div class="upload-box">
+          <img id="gImgPreview" class="upload-preview" src="https://api.dicebear.com/7.x/avataaars/svg?seed=guest" alt="معاينة" />
+          <label class="upload-trigger">
+            اختيار صورة من المعرض / الملفات
+            <input type="file" id="gImgFile" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+        <div class="upload-status" id="gImgStatus">لم يتم اختيار صورة (سيتم استخدام صورة افتراضية إن لم تختر)</div>
+      </div>
+      <button type="button" class="primary-action" id="submitGuestBtn">دخول</button>
+      <div class="status-feedback" id="guestFeedback"></div>
+    </div>
+
+    <!-- 2. حساب جديد -->
+    <div id="panelRegister" style="display:none;">
+      <div class="form-field">
+        <label>اسم الحساب</label>
+        <input type="text" id="rName" placeholder="مثال: مروان حربكه أو اسمك" />
+      </div>
+      <div class="form-field">
+        <label>كلمة السر</label>
+        <input type="password" id="rPass" placeholder="اكتب كلمة سر للحساب" />
+      </div>
+      <div class="form-field">
+        <label>العمر</label>
+        <input type="number" id="rAge" min="10" max="99" placeholder="مثال: 22" />
+      </div>
+      <div class="form-field">
+        <label>الجنس</label>
+        <select id="rGender">
+          <option value="ذكر">ذكر</option>
+          <option value="أنثى">أنثى</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>صورة الحساب من الجهاز</label>
+        <div class="upload-box">
+          <img id="rImgPreview" class="upload-preview" src="https://api.dicebear.com/7.x/avataaars/svg?seed=member" alt="معاينة" />
+          <label class="upload-trigger">
+            اختيار صورة من المعرض / الملفات
+            <input type="file" id="rImgFile" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+        <div class="upload-status" id="rImgStatus">لم يتم اختيار صورة (سيتم استخدام صورة افتراضية إن لم تختر)</div>
+      </div>
+      <button type="button" class="primary-action" id="submitRegisterBtn">إنشاء حساب ودخول</button>
+      <div class="status-feedback" id="registerFeedback"></div>
+    </div>
+
+    <!-- 3. إرجاع حساب -->
+    <div id="panelRecover" style="display:none;">
+      <div class="form-field">
+        <label>اسم الحساب المسجل</label>
+        <input type="text" id="cName" placeholder="اكتب اسم الحساب" />
+      </div>
+      <div class="form-field">
+        <label>كلمة السر</label>
+        <input type="password" id="cPass" placeholder="اكتب كلمة السر الصحيحة" />
+      </div>
+      <button type="button" class="primary-action" id="submitRecoverBtn">إرجاع الحساب ودخول</button>
+      <div class="status-feedback" id="recoverFeedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة عامة -->
+<div class="overlay-modal" id="dialogOverlay">
+  <div class="modal-card">
+    <div class="modal-top">
+      <span id="dialogTitle">نافذة</span>
+      <button type="button" class="x-btn" id="closeDialogBtn">✕</button>
+    </div>
+    <div id="dialogBody"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getDatabase, ref, push, set, get, update, onChildAdded, onValue, remove
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const app = initializeApp({
+    databaseURL: "https://swalf-iraq-default-rtdb.firebaseio.com"
+  });
+  const db = getDatabase(app);
+
+  const DEV_NAME = "مروان حربكه";
+  const ADMIN_ROOM_CODE = "222";
+  const DEV_PASS = "marwan2026";
+
+  let currentUser = null;
+  let currentRoom = "general";
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+  let onlineUsersCache = {};
+  let accountsCache = {};
+  let bansCache = {};
+
+  let guestUploadedPhoto = "";
+  let regUploadedPhoto = "";
+
+  const SHOP_FRAMES = [
+    { id: "frame-none", name: "إطار كلاسيكي", price: 0, desc: "إطار بسيط مجاني" },
+    { id: "frame-royal", name: "إطار ذهبي ملكي", price: 5000, desc: "إطار ذهبي أنيق لرفع المستوى" },
+    { id: "frame-diamond", name: "إطار ماسي نادر", price: 15000, desc: "إطار ماسي لامع عالي المستوى" },
+    { id: "frame-dev", name: "إطار المطور الفائق", price: 999999999, desc: "حصري للمطور مروان حربكه" }
+  ];
+
+  function normalizeKey(str) {
+    return String(str || "").trim().toLowerCase().replace(/[.#$/[\]]/g, "_");
+  }
+
+  function isDevName(name) {
+    return String(name || "").trim() === DEV_NAME;
+  }
+
+  function calcLevel(money) {
+    return Math.max(1, Math.floor((Number(money) || 0) / 500) + 1);
+  }
+
+  function defaultAvatarFor(name) {
+    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name || "iraq")}`;
+  }
+
+  function escapeHtml(str = "") {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  // تهيئة الغرف الافتراضية
+  (async function seedRooms() {
+    try {
+      const snap = await get(ref(db, "rooms"));
+      if (!snap.exists()) {
+        await set(ref(db, "rooms"), {
+          general: {
+            id: "general",
+            name: "الغرفة العامة",
+            topic: "أهلاً بكم في شات سوالف عراق — تواصل ممتع واحترام متبادل",
+            locked: false
+          },
+          admin: {
+            id: "admin",
+            name: "غرفة الإدارة",
+            topic: "غرفة الإدارة والرقابة — دخول بكود 222",
+            locked: true
+          }
+        });
+      }
+    } catch (_) {}
+  })();
+
+  onValue(ref(db, "accounts"), (snap) => { accountsCache = snap.val() || {}; });
+  onValue(ref(db, "banned_users"), (snap) => {
+    bansCache = snap.val() || {};
+    if (currentUser && bansCache[normalizeKey(currentUser.name)]) {
+      alert("تم حظرك من دخول الشات.");
+      location.reload();
+    }
+  });
+  onValue(ref(db, "online_users"), (snap) => { onlineUsersCache = snap.val() || {}; });
+
+  // ضغط الصورة وتحميلها بأمان لتناسب Realtime Database
+  function processImageUpload(file, statusElId, previewElId, onReady) {
+    const statusEl = document.getElementById(statusElId);
+    const previewEl = document.getElementById(previewElId);
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      if (statusEl) statusEl.textContent = "يرجى اختيار ملف صورة صالح.";
+      return;
+    }
+
+    if (statusEl) statusEl.textContent = "جاري تحميل وضغط الصورة...";
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          const maxSize = 128;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSize) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else if (h >= w && h > maxSize) {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+          canvas.width = w || 128;
+          canvas.height = h || 128;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.68);
+          if (previewEl) previewEl.src = dataUrl;
+          if (statusEl) statusEl.textContent = "تم تحميل الصورة وجاهزة للحفظ";
+          onReady(dataUrl);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = "تعذر معالجة الصورة، جرب صورة أخرى.";
+        }
+      };
+      img.onerror = () => {
+        if (statusEl) statusEl.textContent = "تعذر قراءة الصورة من الجهاز.";
+      };
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => {
+      if (statusEl) statusEl.textContent = "تعذر فتح الملف، جرب اختياره من المعرض.";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById("gImgFile").addEventListener("change", (e) => {
+    processImageUpload(e.target.files[0], "gImgStatus", "gImgPreview", (url) => {
+      guestUploadedPhoto = url;
+    });
+  });
+
+  document.getElementById("rImgFile").addEventListener("change", (e) => {
+    processImageUpload(e.target.files[0], "rImgStatus", "rImgPreview", (url) => {
+      regUploadedPhoto = url;
+    });
+  });
+
+  // تبديل تبويبات الدخول
+  function setAuthMode(mode) {
+    document.getElementById("modeGuestBtn").classList.toggle("active", mode === "guest");
+    document.getElementById("modeRegisterBtn").classList.toggle("active", mode === "register");
+    document.getElementById("modeRecoverBtn").classList.toggle("active", mode === "recover");
+
+    document.getElementById("panelGuest").style.display = mode === "guest" ? "block" : "none";
+    document.getElementById("panelRegister").style.display = mode === "register" ? "block" : "none";
+    document.getElementById("panelRecover").style.display = mode === "recover" ? "block" : "none";
+
+    document.getElementById("guestFeedback").textContent = "";
+    document.getElementById("registerFeedback").textContent = "";
+    document.getElementById("recoverFeedback").textContent = "";
+  }
+
+  document.getElementById("modeGuestBtn").addEventListener("click", () => setAuthMode("guest"));
+  document.getElementById("modeRegisterBtn").addEventListener("click", () => setAuthMode("register"));
+  document.getElementById("modeRecoverBtn").addEventListener("click", () => setAuthMode("recover"));
+
+  // دخول ضيف
+  document.getElementById("submitGuestBtn").addEventListener("click", async () => {
+    const fb = document.getElementById("guestFeedback");
+    fb.textContent = "";
+
+    const name = document.getElementById("gName").value.trim();
+    const age = document.getElementById("gAge").value.trim();
+    const gender = document.getElementById("gGender").value;
+
+    if (!name || !age) {
+      fb.textContent = "يرجى كتابة الاسم والعمر أولاً.";
+      return;
+    }
+
+    const key = normalizeKey(name);
+    if (bansCache[key]) {
+      fb.textContent = "هذا الاسم محظور من دخول الشات.";
+      return;
+    }
+
+    const isDev = isDevName(name);
+    const money = isDev ? 50000000 : 200;
+
+    currentUser = {
+      name,
+      age,
+      gender,
+      isGuest: !isDev,
+      isDev,
+      hasCreatorBadge: false,
+      creatorChannelInfo: "",
+      avatar: guestUploadedPhoto || defaultAvatarFor(name),
+      frame: isDev ? "frame-dev" : "frame-none",
+      devBannerText: isDev ? "⚡ المطور الرسمي لشات سوالف عراق — مروان حربكه ⚡" : "",
+      money,
+      level: calcLevel(money)
+    };
+
+    await enterChatSession(fb);
+  });
+
+  // إنشاء حساب جديد
+  document.getElementById("submitRegisterBtn").addEventListener("click", async () => {
+    const fb = document.getElementById("registerFeedback");
+    fb.textContent = "";
+
+    const name = document.getElementById("rName").value.trim();
+    const pass = document.getElementById("rPass").value.trim();
+    const age = document.getElementById("rAge").value.trim();
+    const gender = document.getElementById("rGender").value;
+
+    if (!name || !pass || !age) {
+      fb.textContent = "يرجى تعبئة الاسم وكلمة السر والعمر.";
+      return;
+    }
+
+    const key = normalizeKey(name);
+    if (bansCache[key]) {
+      fb.textContent = "هذا الاسم محظور من الشات.";
+      return;
+    }
+
+    const isDev = isDevName(name);
+    if (isDev && pass !== DEV_PASS) {
+      fb.textContent = "اسم المطور محجوز، أدخل كلمة سر المطور الصحيحة.";
+      return;
+    }
+
+    try {
+      const existingSnap = await get(ref(db, `accounts/${key}`));
+      if (existingSnap.exists()) {
+        fb.textContent = "هذا الحساب مسجل مسبقاً! اختر (إرجاع حساب) وأدخل كلمة السر.";
+        return;
+      }
+
+      const money = isDev ? 50000000 : 1000;
+      const accountData = {
+        name,
+        pass,
+        age,
+        gender,
+        isGuest: false,
+        isDev,
+        hasCreatorBadge: false,
+        creatorChannelInfo: "",
+        avatar: regUploadedPhoto || defaultAvatarFor(name),
+        frame: isDev ? "frame-dev" : "frame-none",
+        devBannerText: isDev ? "⚡ المطور الرسمي لشات سوالف عراق — مروان حربكه ⚡" : "",
+        money,
+        level: calcLevel(money)
+      };
+
+      await set(ref(db, `accounts/${key}`), accountData);
+      currentUser = accountData;
+      await enterChatSession(fb);
+    } catch (err) {
+      fb.textContent = "تعذر حفظ الحساب في قاعدة البيانات، تحقق من الاتصال وحاول مجدداً.";
+    }
+  });
+
+  // إرجاع حساب بكلمة السر
+  document.getElementById("submitRecoverBtn").addEventListener("click", async () => {
+    const fb = document.getElementById("recoverFeedback");
+    fb.textContent = "";
+
+    const name = document.getElementById("cName").value.trim();
+    const pass = document.getElementById("cPass").value.trim();
+
+    if (!name || !pass) {
+      fb.textContent = "يرجى إدخال اسم الحساب وكلمة السر.";
+      return;
+    }
+
+    const key = normalizeKey(name);
+    if (bansCache[key]) {
+      fb.textContent = "هذا الحساب محظور.";
+      return;
+    }
+
+    try {
+      const snap = await get(ref(db, `accounts/${key}`));
+      if (!snap.exists()) {
+        fb.textContent = "الحساب غير موجود، تأكد من الاسم أو أنشئ حساباً جديداً.";
+        return;
+      }
+
+      const saved = snap.val();
+      if (saved.pass !== pass) {
+        fb.textContent = "كلمة السر غير صحيحة، لا يمكن إرجاع الحساب.";
+        return;
+      }
+
+      const isDev = isDevName(saved.name);
+      const money = isDev ? Math.max(saved.money || 0, 50000000) : (saved.money || 0);
+
+      currentUser = {
+        ...saved,
+        isDev,
+        frame: isDev ? "frame-dev" : (saved.frame || "frame-none"),
+        money,
+        level: calcLevel(money)
+      };
+
+      await enterChatSession(fb);
+    } catch (err) {
+      fb.textContent = "حدث خطأ أثناء التحقق من الحساب، حاول مرة أخرى.";
+    }
+  });
+
+  async function enterChatSession(fbEl) {
+    try {
+      document.getElementById("authOverlay").classList.remove("open");
+      refreshHeaderStats();
+      await pushUserPresence();
+      listenToInbox();
+      await switchRoom("general");
+      await push(ref(db, "room_messages/general"), {
+        type: "system",
+        text: `[ ${currentUser.isGuest ? "ضيف" : "عضو"} ] انضم إلى الشات : ${currentUser.name}`,
+        time: Date.now()
+      });
+    } catch (err) {
+      document.getElementById("authOverlay").classList.add("open");
+      if (fbEl) fbEl.textContent = "تعذر إتمام الدخول، تحقق من إعدادات قاعدة البيانات والاتصال.";
+    }
+  }
+
+  async function pushUserPresence() {
+    if (!currentUser) return;
+    currentUser.level = calcLevel(currentUser.money);
+    refreshHeaderStats();
+
+    const key = normalizeKey(currentUser.name);
+    await set(ref(db, `online_users/${key}`), {
+      name: currentUser.name,
+      age: currentUser.age,
+      gender: currentUser.gender,
+      isGuest: currentUser.isGuest,
+      isDev: currentUser.isDev,
+      hasCreatorBadge: currentUser.hasCreatorBadge || false,
+      creatorChannelInfo: currentUser.creatorChannelInfo || "",
+      avatar: currentUser.avatar,
+      frame: currentUser.frame,
+      devBannerText: currentUser.devBannerText || "",
+      money: currentUser.money,
+      level: currentUser.level,
+      lastSeen: Date.now()
+    });
+
+    if (!currentUser.isGuest) {
+      await update(ref(db, `accounts/${key}`), {
+        age: currentUser.age,
+        gender: currentUser.gender,
+        isDev: currentUser.isDev,
+        hasCreatorBadge: currentUser.hasCreatorBadge || false,
+        creatorChannelInfo: currentUser.creatorChannelInfo || "",
+        avatar: currentUser.avatar,
+        frame: currentUser.frame,
+        devBannerText: currentUser.devBannerText || "",
+        money: currentUser.money,
+        level: currentUser.level
+      });
+    }
+  }
+
+  function refreshHeaderStats() {
+    if (!currentUser) return;
+    document.getElementById("headerAvatar").src = currentUser.avatar;
+    document.getElementById("statsChip").textContent =
+      `لفل ${currentUser.level} | 💵 ${currentUser.money.toLocaleString()}`;
+  }
+
+  function listenToInbox() {
+    if (!currentUser) return;
+    const myKey = normalizeKey(currentUser.name);
+    onValue(ref(db, `private_messages/${myKey}`), (snap) => {
+      const items = Object.values(snap.val() || {});
+      const unread = items.filter((m) => !m.read).length;
+      const badge = document.getElementById("pmCountBadge");
+      if (unread > 0) {
+        badge.style.display = "inline-flex";
+        badge.textContent = unread;
+      } else {
+        badge.style.display = "none";
+      }
+    });
+  }
+
+  async function switchRoom(roomId) {
+    if (roomId === "admin") {
+      const code = prompt("هذه غرفة الإدارة، أدخل الكود السري للدخول:");
+      if (code !== ADMIN_ROOM_CODE) {
+        alert("الكود غير صحيح.");
+        return;
+      }
+    }
+
+    currentRoom = roomId;
+    const snap = await get(ref(db, `rooms/${roomId}`));
+    const room = snap.val() || { name: "الغرفة العامة", topic: "أهلاً بكم في شات سوالف عراق" };
+
+    document.getElementById("roomLabel").textContent = room.name;
+    document.getElementById("roomTopic").textContent = room.topic;
+
+    const listEl = document.getElementById("messages");
+    listEl.innerHTML = "";
+
+    onChildAdded(ref(db, `room_messages/${roomId}`), (childSnap) => {
+      const msg = childSnap.val();
+      if (!msg || currentRoom !== roomId) return;
+      appendMessageRow(msg);
+    });
+  }
+
+  function createDevBadgeElement() {
+    const span = document.createElement("span");
+    span.className = "dev-emblem";
+    span.innerHTML = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L14.9 8.5L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.5L12 2Z"/>
+      </svg>
+      <span>مطور</span>
+    `;
+    return span;
+  }
+
+  function createCreatorBadgeElement() {
+    const span = document.createElement("span");
+    span.className = "creator-emblem";
+    span.innerHTML = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.9 6.2L22 9.2l-5 4.9 1.2 6.9L12 17.7 5.8 21l1.2-6.9-5-4.9 7.1-1L12 2z"/>
+      </svg>
+      <span>مشهور موثق</span>
+    `;
+    return span;
+  }
+
+  function appendMessageRow(msg) {
+    const container = document.getElementById("messages");
+
+    if (msg.type === "system") {
+      const div = document.createElement("div");
+      div.className = "msg-item system-row";
+      div.textContent = msg.text;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return;
+    }
+
+    const row = document.createElement("div");
+    row.className = "msg-item";
+
+    const frameBox = document.createElement("div");
+    frameBox.className = `avatar-frame-box ${msg.frame || "frame-none"}`;
+    frameBox.addEventListener("click", () => openUserCard(msg.senderName));
+
+    const avatarImg = document.createElement("img");
+    avatarImg.className = "msg-pic";
+    avatarImg.src = msg.senderAvatar || defaultAvatarFor(msg.senderName);
+    frameBox.appendChild(avatarImg);
+
+    const contentCol = document.createElement("div");
+    contentCol.className = "msg-content-col";
+
+    const senderLine = document.createElement("span");
+    senderLine.className = "sender-line";
+    senderLine.addEventListener("click", () => openUserCard(msg.senderName));
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = `sender-name ${msg.isDev ? "dev-name" : ""}`;
+    nameSpan.textContent = msg.senderName;
+    senderLine.appendChild(nameSpan);
+
+    const lvlSpan = document.createElement("span");
+    lvlSpan.className = "lvl-tag";
+    lvlSpan.textContent = `LV.${msg.senderLevel || 1}`;
+    senderLine.appendChild(lvlSpan);
+
+    if (msg.isDev) {
+      senderLine.appendChild(createDevBadgeElement());
+    } else if (msg.hasCreatorBadge) {
+      senderLine.appendChild(createCreatorBadgeElement());
+    }
+
+    const sepSpan = document.createElement("span");
+    sepSpan.className = "msg-sep";
+    sepSpan.textContent = ":";
+
+    const bodySpan = document.createElement("span");
+    bodySpan.className = "msg-body-text";
+
+    if (msg.msgType === "animated_emoji") {
+      bodySpan.innerHTML = `<span class="anim-emoji">${escapeHtml(msg.text)}</span>`;
+    } else if (msg.msgType === "voice" && msg.audioData) {
+      bodySpan.innerHTML = `<audio controls src="${msg.audioData}" style="height:30px; max-width:220px; vertical-align:middle;"></audio>`;
+    } else {
+      bodySpan.textContent = msg.text;
+    }
+
+    const moreBtn = document.createElement("button");
+    moreBtn.type = "button";
+    moreBtn.className = "msg-more-btn";
+    moreBtn.textContent = "⋮";
+    moreBtn.addEventListener("click", () => openUserCard(msg.senderName));
+
+    contentCol.appendChild(senderLine);
+    contentCol.appendChild(sepSpan);
+    contentCol.appendChild(bodySpan);
+
+    row.appendChild(frameBox);
+    row.appendChild(contentCol);
+    row.appendChild(moreBtn);
+
+    container.appendChild(row);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // إرسال رسالة نصية
+  document.getElementById("messageForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!currentUser) {
+      document.getElementById("authOverlay").classList.add("open");
+      return;
+    }
+    const box = document.getElementById("messageBox");
+    const text = box.value.trim();
+    if (!text) return;
+
+    await dispatchRoomMessage({ msgType: "text", text });
+    box.value = "";
+  });
+
+  // إرسال إيموجي متحرك
+  document.querySelectorAll("[data-send-emoji]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      await dispatchRoomMessage({ msgType: "animated_emoji", text: btn.dataset.sendEmoji });
+      document.getElementById("emojiDrawer").classList.remove("open");
+    });
+  });
+
+  // تسجيل صوتي
+  document.getElementById("micRecordBtn").addEventListener("click", async () => {
+    if (!currentUser) return;
+    const btn = document.getElementById("micRecordBtn");
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = (ev) => audioChunks.push(ev.data);
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            await dispatchRoomMessage({ msgType: "voice", text: "رسالة صوتية", audioData: reader.result });
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.style.borderColor = "#ef4444";
+        btn.style.color = "#ef8080";
+      } catch (_) {
+        alert("تعذر الوصول إلى المايكروفون.");
+      }
+    } else {
+      mediaRecorder.stop();
+      isRecording = false;
+      btn.style.borderColor = "";
+      btn.style.color = "";
+    }
+  });
+
+  async function dispatchRoomMessage(payload) {
+    const prevLvl = currentUser.level;
+    const reward = currentUser.isDev ? 10000 : (50 + currentUser.level * 15);
+    currentUser.money += reward;
+    currentUser.level = calcLevel(currentUser.money);
+    await pushUserPresence();
+
+    await push(ref(db, `room_messages/${currentRoom}`), {
+      type: "chat",
+      senderName: currentUser.name,
+      senderAvatar: currentUser.avatar,
+      senderLevel: currentUser.level,
+      isDev: currentUser.isDev,
+      hasCreatorBadge: currentUser.hasCreatorBadge || false,
+      frame: currentUser.frame,
+      time: Date.now(),
+      ...payload
+    });
+
+    if (currentUser.level > prevLvl) {
+      await push(ref(db, `room_messages/${currentRoom}`), {
+        type: "system",
+        text: `مبروك! ${currentUser.name} ارتفع إلى المستوى (اللفل ${currentUser.level}).`,
+        time: Date.now()
+      });
+    }
+  }
+
+  function openCreatorModal() {
+    openDialog("طلب شارة المشاهير (1000 متابع)", `
+      <p style="font-size:12px; color:#94a3b8; margin-top:0;">يشترط وجود <b>1000 متابع أو أكثر</b> ونشر تطبيق بمشاهدات عالية مع وضع رابط القناة.</p>
+      <div class="form-field">
+        <label>عدد المتابعين</label>
+        <input type="number" id="crFollowers" placeholder="مثال: 1500" />
+      </div>
+      <div class="form-field">
+        <label>معلومات التطبيق والمشاهدات</label>
+        <input type="text" id="crApp" placeholder="اسم التطبيق وعدد المشاهدات..." />
+      </div>
+      <div class="form-field">
+        <label>رابط القناة</label>
+        <input type="text" id="crLink" placeholder="https://..." />
+      </div>
+      <button type="button" class="primary-action" id="crSubmitBtn">إرسال وتفعيل الشارة</button>
+    `);
+
+    document.getElementById("crSubmitBtn").addEventListener("click", async () => {
+      const followers = Number(document.getElementById("crFollowers").value || 0);
+      const appInfo = document.getElementById("crApp").value.trim();
+      const link = document.getElementById("crLink").value.trim();
+
+      if (followers < 1000) {
+        alert("يجب أن يكون عدد المتابعين 1000 أو أكثر.");
+        return;
+      }
+      if (!appInfo || !link) {
+        alert("يرجى إدخال معلومات التطبيق ورابط القناة.");
+        return;
+      }
+
+      currentUser.hasCreatorBadge = true;
+      currentUser.creatorChannelInfo = `${appInfo} | ${link}`;
+      await pushUserPresence();
+
+      await push(ref(db, `room_messages/${currentRoom}`), {
+        type: "system",
+        text: `حصل (${currentUser.name}) على شارة المشاهير (${followers} متابع) | القناة والرابط: ${appInfo} — ${link}`,
+        time: Date.now()
+      });
+
+      closeDialog();
+    });
+  }
+
+  function openMyAccountModal() {
+    if (!currentUser) return;
+    let draftAvatar = currentUser.avatar;
+
+    openDialog("بروفايلي وإعداداتي", `
+      ${currentUser.isDev ? `<div class="dev-banner-card">${escapeHtml(currentUser.devBannerText || "⚡ المطور الرسمي لشات سوالف عراق — مروان حربكه ⚡")}</div>` : ""}
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div class="avatar-frame-box ${currentUser.frame}">
+          <img class="msg-pic" id="myLiveAvatar" src="${escapeHtml(currentUser.avatar)}" />
+        </div>
+        <div>
+          <div style="font-weight:800; font-size:14px;">${escapeHtml(currentUser.name)}</div>
+          <div style="font-size:12px; color:#94a3b8;">العمر: ${escapeHtml(currentUser.age)} | الجنس: ${escapeHtml(currentUser.gender)}</div>
+          <div style="font-size:12px; color:#34d399; font-weight:700;">لفل ${currentUser.level} | 💵 ${currentUser.money.toLocaleString()}</div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>تغيير الصورة من الجهاز</label>
+        <div class="upload-box">
+          <label class="upload-trigger">
+            اختيار صورة من المعرض / الملفات
+            <input type="file" id="myEditImgFile" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+        <div class="upload-status" id="myEditImgStatus"></div>
+      </div>
+
+      <div class="form-field">
+        <label>العمر</label>
+        <input type="number" id="myEditAge" value="${escapeHtml(currentUser.age)}" />
+      </div>
+
+      ${currentUser.isDev ? `
+        <div class="form-field">
+          <label>نص البانر المتحرك للمطور</label>
+          <input type="text" id="myDevBannerInput" value="${escapeHtml(currentUser.devBannerText || "")}" />
+        </div>
+        <button type="button" class="danger-action" style="width:100%; margin-bottom:8px;" id="openBanDrawerBtn">لوحة حظر وبند الأعضاء</button>
+      ` : ""}
+
+      <button type="button" class="primary-action" id="saveMyProfileBtn">حفظ التعديلات</button>
+      <button type="button" class="secondary-action" id="signOutBtn">تسجيل الخروج</button>
+    `);
+
+    document.getElementById("myEditImgFile").addEventListener("change", (e) => {
+      processImageUpload(e.target.files[0], "myEditImgStatus", "myLiveAvatar", (url) => {
+        draftAvatar = url;
+      });
+    });
+
+    if (currentUser.isDev && document.getElementById("openBanDrawerBtn")) {
+      document.getElementById("openBanDrawerBtn").addEventListener("click", openBanModal);
+    }
+
+    document.getElementById("saveMyProfileBtn").addEventListener("click", async () => {
+      currentUser.avatar = draftAvatar;
+      currentUser.age = document.getElementById("myEditAge").value.trim() || currentUser.age;
+      if (currentUser.isDev && document.getElementById("myDevBannerInput")) {
+        currentUser.devBannerText = document.getElementById("myDevBannerInput").value.trim();
+      }
+      await pushUserPresence();
+      closeDialog();
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", () => location.reload());
+  }
+
+  function openBanModal() {
+    if (!currentUser || !currentUser.isDev) return;
+    const list = Object.values(onlineUsersCache);
+    const rows = list.length
+      ? list.map((u, i) => `
+          <div class="list-card">
+            <span><b>${escapeHtml(u.name)}</b> (LV.${u.level || 1})</span>
+            <button type="button" class="danger-action" data-ban-i="${i}">حظر / بند</button>
+          </div>
+        `).join("")
+      : "<p style='font-size:12px; color:#94a3b8;'>لا يوجد مستخدمون متصلون حالياً.</p>";
+
+    openDialog("حظر وبند المستخدمين", `
+      <div class="form-field">
+        <label>حظر اسم مباشرة</label>
+        <input type="text" id="banTargetInput" placeholder="اكتب اسم الشخص" />
+        <button type="button" class="danger-action" style="width:100%; margin-top:7px;" id="banTargetBtn">تأكيد الحظر</button>
+      </div>
+      <div style="margin-top:10px;">${rows}</div>
+    `);
+
+    document.getElementById("banTargetBtn").addEventListener("click", async () => {
+      const target = document.getElementById("banTargetInput").value.trim();
+      if (target) await executeBan(target);
+    });
+
+    document.querySelectorAll("[data-ban-i]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const u = list[Number(btn.dataset.banI)];
+        if (u) await executeBan(u.name);
+      });
+    });
+  }
+
+  async function executeBan(targetName) {
+    const key = normalizeKey(targetName);
+    await set(ref(db, `banned_users/${key}`), { name: targetName, by: currentUser.name, time: Date.now() });
+    await remove(ref(db, `online_users/${key}`));
+    await push(ref(db, `room_messages/${currentRoom}`), {
+      type: "system",
+      text: `تم حظر (${targetName}) بواسطة ${currentUser.name}.`,
+      time: Date.now()
+    });
+    openBanModal();
+  }
+
+  function openUserCard(targetName) {
+    if (!targetName) return;
+    if (currentUser && normalizeKey(targetName) === normalizeKey(currentUser.name)) {
+      openMyAccountModal();
+      return;
+    }
+
+    const key = normalizeKey(targetName);
+    const u = onlineUsersCache[key] || accountsCache[key] || {
+      name: targetName,
+      age: "غير محدد",
+      gender: "غير محدد",
+      level: 1,
+      money: 0,
+      frame: "frame-none",
+      isDev: isDevName(targetName),
+      hasCreatorBadge: false,
+      avatar: defaultAvatarFor(targetName)
+    };
+
+    openDialog(`ملف ${u.name}`, `
+      ${u.isDev && u.devBannerText ? `<div class="dev-banner-card">${escapeHtml(u.devBannerText)}</div>` : ""}
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div class="avatar-frame-box ${u.frame || "frame-none"}">
+          <img class="msg-pic" src="${escapeHtml(u.avatar)}" />
+        </div>
+        <div>
+          <div style="font-weight:800;">${escapeHtml(u.name)}</div>
+          <div style="font-size:12px; color:#94a3b8;">العمر: ${escapeHtml(u.age)} | الجنس: ${escapeHtml(u.gender)}</div>
+          <div style="font-size:12px; color:#fbbf24;">لفل ${u.level || 1} | 💵 ${(u.money || 0).toLocaleString()}</div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>رسالة خاصة إلى ${escapeHtml(u.name)}</label>
+        <input type="text" id="pmInputBox" placeholder="اكتب رسالتك الخاصة..." />
+      </div>
+      <button type="button" class="primary-action" id="pmSendBtn">إرسال رسالة خاصة</button>
+      ${(currentUser && currentUser.isDev) ? `<button type="button" class="danger-action" style="width:100%; margin-top:8px;" id="banFromCardBtn">حظر هذا المستخدم</button>` : ""}
+    `);
+
+    document.getElementById("pmSendBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const text = document.getElementById("pmInputBox").value.trim();
+      if (!text) return;
+      const payload = { from: currentUser.name, to: u.name, text, time: Date.now(), read: false };
+      await push(ref(db, `private_messages/${normalizeKey(u.name)}`), payload);
+      await push(ref(db, `private_messages/${normalizeKey(currentUser.name)}`), { ...payload, read: true });
+      document.getElementById("pmInputBox").value = "";
+      alert("تم إرسال الرسالة الخاصة.");
+    });
+
+    if (currentUser && currentUser.isDev && document.getElementById("banFromCardBtn")) {
+      document.getElementById("banFromCardBtn").addEventListener("click", () => executeBan(u.name));
+    }
+  }
+
+  async function openPmInboxModal() {
+    if (!currentUser) return;
+    const myKey = normalizeKey(currentUser.name);
+    const snap = await get(ref(db, `private_messages/${myKey}`));
+    const entries = Object.entries(snap.val() || {}).reverse();
+
+    for (const [k, v] of entries) {
+      if (!v.read) await update(ref(db, `private_messages/${myKey}/${k}`), { read: true });
+    }
+
+    const html = entries.map(([, m]) => `
+      <div class="list-card column-card">
+        <div style="font-size:12px; color:#94a3b8;">من: <b style="color:#f8fafc;">${escapeHtml(m.from)}</b> → إلى: <b style="color:#f8fafc;">${escapeHtml(m.to)}</b></div>
+        <div style="font-size:13px;">${escapeHtml(m.text)}</div>
+      </div>
+    `).join("") || "<p style='font-size:12px; color:#94a3b8;'>لا توجد رسائل خاصة حالياً.</p>";
+
+    openDialog("الرسائل الخاصة", html);
+  }
+
+  function openRoomsModal() {
+    openDialog("قائمة الرومات", `
+      <div class="list-card">
+        <div>
+          <div style="font-weight:800;">الغرفة العامة</div>
+          <div style="font-size:12px; color:#94a3b8;">دخول مفتوح للجميع</div>
+        </div>
+        <button type="button" class="primary-action" style="width:auto; padding:7px 14px;" id="goGeneralRoom">دخول</button>
+      </div>
+      <div class="list-card">
+        <div>
+          <div style="font-weight:800;">غرفة الإدارة</div>
+          <div style="font-size:12px; color:#94a3b8;">تتطلب كود الدخول (222)</div>
+        </div>
+        <button type="button" class="danger-action" id="goAdminRoom">دخول بكود</button>
+      </div>
+    `);
+
+    document.getElementById("goGeneralRoom").addEventListener("click", async () => {
+      closeDialog();
+      await switchRoom("general");
+    });
+
+    document.getElementById("goAdminRoom").addEventListener("click", async () => {
+      closeDialog();
+      await switchRoom("admin");
+    });
+  }
+
+  function openShopModal() {
+    if (!currentUser) return;
+    const html = SHOP_FRAMES.map((fr) => {
+      const owned = currentUser.frame === fr.id || (fr.id === "frame-dev" && currentUser.isDev);
+      return `
+        <div class="list-card">
+          <div>
+            <div style="font-weight:800;">${fr.name}</div>
+            <div style="font-size:12px; color:#94a3b8;">${fr.desc}</div>
+            <div style="font-size:12px; color:#fbbf24; font-weight:700;">السعر: ${fr.price.toLocaleString()}</div>
+          </div>
+          <button type="button" class="primary-action" style="width:auto; padding:7px 13px;" data-frame-id="${fr.id}" data-frame-cost="${fr.price}">
+            ${owned ? "تفعيل" : "شراء"}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    openDialog(`المتجر (رصيدك: ${currentUser.money.toLocaleString()})`, html);
+
+    document.querySelectorAll("[data-frame-id]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.frameId;
+        const cost = Number(btn.dataset.frameCost);
+        if (id === "frame-dev" && !currentUser.isDev) {
+          alert("هذا الإطار حصري للمطور مروان حربكه.");
+          return;
+        }
+        if (currentUser.frame !== id) {
+          if (currentUser.money < cost) {
+            alert("رصيد الفلوس غير كافٍ.");
+            return;
+          }
+          currentUser.money -= cost;
+          currentUser.frame = id;
+          currentUser.level = calcLevel(currentUser.money);
+          await pushUserPresence();
+        }
+        closeDialog();
+      });
+    });
+  }
+
+  function openWalletModal() {
+    if (!currentUser) return;
+    openDialog("المحفظة ونظام اللفل", `
+      <div class="list-card column-card">
+        <div><b>الرصيد الحالي:</b> ${currentUser.money.toLocaleString()}</div>
+        <div><b>المستوى (اللفل):</b> ${currentUser.level}</div>
+        <div style="font-size:12px; color:#94a3b8;">اللفل والفلوس مرتبطان بتفاعلك وإرسال الرسائل في الغرف.</div>
+      </div>
+    `);
+  }
+
+  async function openNewsModal() {
+    const snap = await get(ref(db, "news"));
+    const items = Object.values(snap.val() || {}).reverse();
+    const isDev = currentUser && currentUser.isDev;
+
+    const composer = isDev ? `
+      <div class="form-field">
+        <label>نشر خبر جديد (للمطور فقط)</label>
+        <input type="text" id="newsTitleBox" placeholder="عنوان الخبر" style="margin-bottom:6px;" />
+        <textarea id="newsBodyBox" rows="2" placeholder="تفاصيل الخبر"></textarea>
+        <button type="button" class="primary-action" id="publishNewsBtn">نشر الخبر</button>
+      </div>
+    ` : `<p style="font-size:12px; color:#94a3b8; margin-top:0;">الأخبار الرسمية المنشورة من قبل المطور.</p>`;
+
+    const listHtml = items.map((n) => `
+      <div class="list-card column-card">
+        <b>${escapeHtml(n.title)}</b>
+        <div style="font-size:13px;">${escapeHtml(n.body)}</div>
+        <div style="font-size:11px; color:#94a3b8;">الناشر: ${escapeHtml(n.author)}</div>
+      </div>
+    `).join("") || "<p style='font-size:12px; color:#94a3b8;'>لا توجد أخبار حالياً.</p>";
+
+    openDialog("الأخبار", composer + listHtml);
+
+    if (isDev && document.getElementById("publishNewsBtn")) {
+      document.getElementById("publishNewsBtn").addEventListener("click", async () => {
+        const title = document.getElementById("newsTitleBox").value.trim();
+        const body = document.getElementById("newsBodyBox").value.trim();
+        if (!title || !body) return;
+        await push(ref(db, "news"), { title, body, author: currentUser.name, time: Date.now() });
+        openNewsModal();
+      });
+    }
+  }
+
+  function openUsersModal() {
+    const users = Object.values(onlineUsersCache);
+    const html = users.length
+      ? users.map((u, idx) => `
+          <div class="list-card">
+            <div>
+              <b>${escapeHtml(u.name)}</b>
+              <div style="font-size:11px; color:#94a3b8;">لفل ${u.level || 1} | ${escapeHtml(u.gender || "")}</div>
+            </div>
+            <button type="button" class="primary-action" style="width:auto; padding:6px 12px;" data-u-idx="${idx}">بروفايل / خاص</button>
+          </div>
+        `).join("")
+      : "<p style='font-size:12px; color:#94a3b8;'>لا يوجد متواجدون حالياً.</p>";
+
+    openDialog("المتواجدون والرسائل الخاصة", html);
+
+    document.querySelectorAll("[data-u-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const u = users[Number(btn.dataset.uIdx)];
+        if (u) openUserCard(u.name);
+      });
+    });
+  }
+
+  function handleNav(navKey) {
+    document.getElementById("sideDropdown").classList.remove("open");
+    if (navKey === "rooms") openRoomsModal();
+    else if (navKey === "shop") openShopModal();
+    else if (navKey === "news") openNewsModal();
+    else if (navKey === "creator") openCreatorModal();
+    else if (navKey === "users") openUsersModal();
+    else if (navKey === "profile") openMyAccountModal();
+  }
+
+  document.getElementById("menuToggleBtn").addEventListener("click", () => {
+    document.getElementById("sideDropdown").classList.toggle("open");
+  });
+  document.getElementById("emojiToggleBtn").addEventListener("click", () => {
+    document.getElementById("emojiDrawer").classList.toggle("open");
+  });
+  document.getElementById("pmInboxBtn").addEventListener("click", openPmInboxModal);
+  document.getElementById("walletOpenBtn").addEventListener("click", openWalletModal);
+  document.getElementById("headerAvatar").addEventListener("click", openMyAccountModal);
+  document.getElementById("closeDialogBtn").addEventListener("click", closeDialog);
+
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.addEventListener("click", () => handleNav(el.dataset.nav));
+  });
+
+  function openDialog(title, html) {
+    document.getElementById("dialogTitle").textContent = title;
+    document.getElementById("dialogBody").innerHTML = html;
+    document.getElementById("dialogOverlay").classList.add("open");
+  }
+
+  function closeDialog() {
+    document.getElementById("dialogOverlay").classList.remove("open");
+  }
+</script>
+
+</body>
+</html>
